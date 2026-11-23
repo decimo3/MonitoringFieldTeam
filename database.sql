@@ -1,59 +1,73 @@
--- Schema for MonitoringFieldTeam PostgreSQL database
--- Created to match INSERT usage in src/Helpers/Database.cs
+CREATE DATABASE monitoring2;
 
-CREATE DATABASE monitoring;
+-- Reports information
+CREATE TABLE IF NOT EXISTS relatorios (
+    identificador SERIAL PRIMARY KEY,
+    arquivo VARCHAR(50) UNIQUE NOT NULL,
+    piscina VARCHAR(30) NOT NULL,
+    referencia DATE NOT NULL,
+    recursos_qnt INTEGER NOT NULL,
+    servicos_qnt INTEGER NOT NULL
+);
 
-CREATE TABLE IF NOT EXISTS ordenacao (
-  identifier SERIAL PRIMARY KEY,
-  order_number INTEGER NOT NULL,
-  activity_id INTEGER NOT NULL,
-  status_code INTEGER NOT NULL,
-  created_at TIMESTAMP NOT NULL,
-  updated_at TIMESTAMP NOT NULL,
-  observation TEXT DEFAULT NULL
+-- Queque information
+CREATE TABLE IF NOT EXISTS servicos (
+    identificador SERIAL PRIMARY KEY,
+    relatorio_id INTEGER NOT NULL,
+    recurso VARCHAR(30) NOT NULL,
+    servico BIGINT NOT NULL,
+    atividade BIGINT UNIQUE NOT NULL,
+    situacao_id INTEGER NOT NULL,
+    finalizacao VARCHAR(120) NOT NULL,
+    criado_em TIMESTAMP NOT NULL,
+    atualizado_em TIMESTAMP NOT NULL,
+    observacao VARCHAR(500) DEFAULT NULL,
+    FOREIGN KEY (situacao_id) REFERENCES situacoes (identificador)
+    FOREIGN KEY (relatorio_id) REFERENCES relatorios (identificador)
 );
 
 -- General information about activities
-CREATE TABLE IF NOT EXISTS general (
-  id SERIAL PRIMARY KEY,
-  data TEXT,
-  notaservico TEXT,
-  recurso TEXT,
-  atividade TEXT,
-  situacao TEXT,
-  damage TEXT,
-  vencimento TEXT,
-  descricao TEXT,
-  observacao TEXT
+CREATE TABLE IF NOT EXISTS informacoes (
+    identificador SERIAL PRIMARY KEY,
+    servicos_id INTEGER NOT NULL,
+    referencia DATE NOT NULL,
+    recurso VARCHAR(30) NOT NULL,
+    servico BIGINT NOT NULL,
+    atividade VARCHAR(30) DEFAULT NULL,
+    situacao VARCHAR(30) DEFAULT NULL,
+    dano_tipo VARCHAR(30) DEFAULT NULL,
+    vencimento DATE DEFAULT NULL,
+    descricao VARCHAR(50) DEFAULT NULL,
+    observacao VARCHAR(500) DEFAULT NULL,
+    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
 );
-CREATE INDEX IF NOT EXISTS idx_general_notaservico ON general(notaservico);
 
 -- Finalization / parts used in a service
-CREATE TABLE IF NOT EXISTS finaliza (
-  id SERIAL PRIMARY KEY,
-  notaservico TEXT,
-  codigo TEXT,
-  quantidade TEXT
+CREATE TABLE IF NOT EXISTS finalizacoes (
+    identificador SERIAL PRIMARY KEY,
+    servicos_id INTEGER NOT NULL,
+    codigo VARCHAR(50) NOT NULL,
+    quantidade INTEGER NOT NULL,
+    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
 );
-CREATE INDEX IF NOT EXISTS idx_finaliza_notaservico ON finaliza(notaservico);
 
 -- Materials used / delivered
-CREATE TABLE IF NOT EXISTS material (
-  id SERIAL PRIMARY KEY,
-  nota TEXT,
-  tipo TEXT,
-  codigo TEXT,
-  serie TEXT,
-  descricao TEXT,
-  quantidade TEXT,
-  origem TEXT
+CREATE TABLE IF NOT EXISTS materiais (
+    identificador SERIAL PRIMARY KEY,
+    servicos_id INTEGER NOT NULL,
+    tipo VARCHAR(30) NOT NULL,
+    lote INTEGER DEFAULT NULL,
+    serie INTEGER DEFAULT NULL,
+    descricao VARCHAR(50) DEFAULT NULL,
+    quantidade INTEGER NOT NULL,
+    origem VARCHAR(15) NOT NULL,
+    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
 );
-CREATE INDEX IF NOT EXISTS idx_material_nota ON material(nota);
 
 -- Ocorrencia / inspection reports
-CREATE TABLE IF NOT EXISTS ocorrencia (
-  id SERIAL PRIMARY KEY,
-  notaservico TEXT,
+CREATE TABLE IF NOT EXISTS ocorrencias (
+  identificador SERIAL PRIMARY KEY,
+  servicos_id INTEGER NOT NULL,
   caixatipo TEXT,
   caixamodelo TEXT,
   numerotoi TEXT,
@@ -113,8 +127,8 @@ CREATE TABLE IF NOT EXISTS ocorrencia (
   selagemtrava TEXT,
   selagemtampa TEXT,
   selagembase TEXT,
-  selagemgeral TEXT
+  selagemgeral TEXT,
+  FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
 );
-CREATE INDEX IF NOT EXISTS idx_ocorrencia_notaservico ON ocorrencia(notaservico);
 
 -- End of schema
