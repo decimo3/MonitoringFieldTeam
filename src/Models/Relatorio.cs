@@ -1,4 +1,4 @@
-namespace MonitoringFieldTeam.Persistence
+namespace MonitoringFieldTeam.Models
 {
   public class Relatorio
   {

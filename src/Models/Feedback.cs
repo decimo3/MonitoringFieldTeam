@@ -1,5 +1,5 @@
 using System.Text;
-namespace MonitoringFieldTeam.Persistence;
+namespace MonitoringFieldTeam.Models;
 
 public class FeedBack
 {

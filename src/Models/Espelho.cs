@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-namespace MonitoringFieldTeam.Persistence
+namespace MonitoringFieldTeam.Models
 {
   public class Espelho
   {

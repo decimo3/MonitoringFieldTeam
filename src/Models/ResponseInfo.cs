@@ -1,4 +1,4 @@
-namespace MonitoringFieldTeam.Persistence;
+namespace MonitoringFieldTeam.Models;
 /// <summary>
 /// Class that hold all info get from server mode
 /// </summary>
