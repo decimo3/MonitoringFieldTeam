@@ -1,0 +1,67 @@
+namespace MonitoringFieldTeam.Entities;
+
+public sealed class Ocorrencia : EntityBase
+{
+  public Int32 ServicoId { get; set; }
+  // Sessão IDENTIFICAÇÃO no formulário de INSPECAO
+  public String? CaixaTipo { get; set; }
+  public String? CaixaModelo { get; set; }
+  public String? NumeroToi { get; set; }
+  public String? NomeTitular { get; set; }
+  public String? DocumentoTipo { get; set; }
+  public String? DocumentoNum { get; set; }
+  public String? ResidenciaClasse { get; set; }
+  // Sessão DETALHES no formulário de INSPECAO
+  public String? MotivoInspecao { get; set; }
+  public String? InstalacaoSuspensa { get; set; }
+  public String? InstalacaoNormalizada { get; set; }
+  public String? ConsumidorAcompanhou { get; set; }
+  public String? ClienteAutorizouLevantamento { get; set; }
+  public String? ClienteSolicitouPericia { get; set; }
+  public String? ClienteQualAssinou { get; set; }
+  public String? ClienteRecusouAssinar { get; set; }
+  public String? ClienteRecusouReceber { get; set; }
+  public String? FisicoEntregueTOI { get; set; }
+  public String? QuantidadeEvidencias { get; set; }
+  public String? ExistenciaEvidencias { get; set; }
+  public String? DescricaoIrregularidade { get; set; }
+  // Sessão LIGACAO no formulário de INSPECAO
+  public String? GrupoTarifarico { get; set; }
+  public String? LigacaoTipo { get; set; }
+  public String? QuantidadeElementos { get; set; }
+  public String? FornecimentoTipo { get; set; }
+  public String? TensaoTipo { get; set; }
+  public String? TensaoNivel { get; set; }
+  public String? RamalTipo { get; set; }
+  public String? SistemaEncapsulado { get; set; }
+  // Sessão MEDIDOR no formulário de INSPECAO
+  public String? MedidorTipo { get; set; }
+  public String? MedidorNumero { get; set; }
+  public String? MedidorMarca { get; set; }
+  public String? MedidorAno { get; set; }
+  public String? MedidorPatrimonio { get; set; }
+  public String? MedidorTensao { get; set; }
+  public String? MedidorANominal { get; set; }
+  public String? MedidorAMaximo { get; set; }
+  public String? MedidorConstante { get; set; }
+  public String? MedidorLocalizacao { get; set; }
+  public String? MedidorObservacao { get; set; }
+  // Sessão DECLARANTE no formulário de INSPECAO
+  public String? DeclaranteNomeCompleto { get; set; }
+  public String? DeclaranteGrauAfiinidade { get; set; }
+  public String? DeclaranteDocumento { get; set; }
+  public String? DeclaranteTempoOcupacao { get; set; }
+  public String? DeclaranteTempoUnidade { get; set; }
+  public String? DeclaranteTipoOcupacao { get; set; }
+  public String? DeclaranteQntResidentes { get; set; }
+  public String? DeclaranteEmail { get; set; }
+  public String? DeclaranteCelular { get; set; }
+  // Sessão SELAGEM no formulário de INSPECAO
+  public String? SelagemTampos { get; set; }
+  public String? SelagemBornes { get; set; }
+  public String? SelagemParafuso { get; set; }
+  public String? SelagemTrava { get; set; }
+  public String? SelagemTampa { get; set; }
+  public String? SelagemBase { get; set; }
+  public String? SelagemGeral { get; set; }
+}
