@@ -4,7 +4,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Models;
+using MonitoringFieldTeam.Entities;
 using MonitoringFieldTeam.WebScraper;
 using MonitoringFieldTeam.Helpers;
 
@@ -52,19 +53,19 @@ public static class WebServer
           var workHandler = new ServicoHandler(handler, requestInfo.nota, requestInfo.aid);
           workHandler.SearchAndEnterActivity();
           if (requestInfo.info.Contains("INF"))
-            responseInfo.GeneralInfo = workHandler.GetActivityGeneralInfo();
+            responseInfo.Informacoes = workHandler.GetActivityGeneralInfo();
           if (requestInfo.info.Contains("COD"))
-            responseInfo.FinalizaInfo = workHandler.GetActivityClosings();
+            responseInfo.Finalizacoes = workHandler.GetActivityClosings();
           if (requestInfo.info.Contains("MAT"))
-            responseInfo.MaterialInfo = workHandler.GetActivityMaterials();
+            responseInfo.Materiais = workHandler.GetActivityMaterials();
           if (requestInfo.info.Contains("TOI"))
-            responseInfo.OcorrenciaInfo = workHandler.GetActivityOcorrencias();
+            responseInfo.Ocorrencias = workHandler.GetActivityOcorrencias();
           // DONE - convert from local file path to remote resource path
           if (requestInfo.info.Contains("JPG"))
-            responseInfo.UploadsInfo = workHandler.GetActivityUploads(true)
+            responseInfo.Capturas = workHandler.GetActivityUploads(true)
               .Select(p => BuildFileUrl(context.Request, p)).ToList();
           if (requestInfo.info.Contains("EVD"))
-            responseInfo.EvidenceInfo = workHandler.GetActivityUploads(false)
+            responseInfo.Evidencias = workHandler.GetActivityUploads(false)
               .Select(p => BuildFileUrl(context.Request, p)).ToList();
           return Results.Json(responseInfo);
         }
