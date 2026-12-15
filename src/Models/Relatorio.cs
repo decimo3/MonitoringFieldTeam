@@ -3,7 +3,7 @@ namespace MonitoringFieldTeam.Models
   public class Relatorio
   {
     public DateOnly data_referencia { get; set; }
-    public String recurso { get; set; } = String.Empty;
+    public String recurso { get; set; }
     public Double login_calendario { get; set; }
     public Double logout_calendario { get; set; }
     public Double login_horario { get; set; }

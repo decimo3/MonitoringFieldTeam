@@ -26,7 +26,7 @@ namespace MonitoringFieldTeam.Models
       // Remove spaces before and after text;
       var abreviado = recurso.Trim();
       // Change long-dash for simple dash;
-      abreviado = abreviado.Replace('–', '-');
+      abreviado = abreviado.Replace('\u2013', '\u002d');
       // Change non-breaking for regular space
       abreviado = abreviado.Replace('\u00A0', '\u0020');
       // Replace double spaces by singles

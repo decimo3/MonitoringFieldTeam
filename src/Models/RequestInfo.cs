@@ -2,10 +2,10 @@ namespace MonitoringFieldTeam.Models;
 
 public class RequestInfo
 {
-  public string[] info { get; set; }
-  public long nota { get; set; }
-  public long aid { get; set; }
-  public RequestInfo(string[] info, long nota, long aid = 0)
+  public String[] info { get; set; }
+  public Int64 nota { get; set; }
+  public Int64 aid { get; set; }
+  public RequestInfo(String[] info, Int64 nota, Int64 aid = 0)
   {
     this.info = info;
     this.nota = nota;

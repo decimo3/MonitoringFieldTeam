@@ -12,7 +12,7 @@ namespace MonitoringFieldTeam.Models
     public Int32 multiday { get; set; }
     public Int32 data_activity_eta { get; set; }
     public Status data_activity_status { get; set; }
-    public String data_activity_type { get; set; } = String.Empty;
+    public String data_activity_type { get; set; }
     public Int32 data_activity_worktype { get; set; }
     public Int32 data_activity_duration { get; set; }
     public Int32 data_master_id { get; set; }

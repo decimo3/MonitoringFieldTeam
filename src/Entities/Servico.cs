@@ -10,5 +10,5 @@ public sealed class Servico : EntityBase
   public String Finalizacao { get; set; }
   public DateTime CriadoEm { get; set; }
   public DateTime AtualizadoEm { get; set; }
-  public String Observacao { get; set; }
+  public String? Observacao { get; set; }
 }
