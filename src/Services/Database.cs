@@ -1,7 +1,8 @@
 using Npgsql;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Entities;
+using MonitoringFieldTeam.Helpers;
 
-namespace MonitoringFieldTeam.Helpers;
+namespace MonitoringFieldTeam.Service;
 
 public sealed class Database : IDisposable
 {
@@ -19,70 +20,160 @@ public sealed class Database : IDisposable
     _conn?.Dispose();
   }
 
-  public void AddGeneralInfo(GeneralInfo generalInfo)
+  public void AddRelatorio(Relatorio relatorio)
   {
-    using var curr = _conn.CreateCommand();
-    curr.CommandText = @"INSERT INTO general (data, notaservico, recurso,
-            atividade, situacao, damage, vencimento, descricao, observacao)
-            VALUES (@data, @nota, @recurso,
-            @atividade, @situacao, @damage, @vencimento, @descricao, @observacao)";
-    curr.Parameters.Clear();
-    curr.Parameters.Add(new NpgsqlParameter("@data", generalInfo.Data));
-    curr.Parameters.Add(new NpgsqlParameter("@nota", generalInfo.NotaServico));
-    curr.Parameters.Add(new NpgsqlParameter("@recurso", generalInfo.Recurso));
-    curr.Parameters.Add(new NpgsqlParameter("@atividade", generalInfo.Atividade));
-    curr.Parameters.Add(new NpgsqlParameter("@situacao", generalInfo.Situacao));
-    curr.Parameters.Add(new NpgsqlParameter("@damage", generalInfo.Damage));
-    curr.Parameters.Add(new NpgsqlParameter("@vencimento", generalInfo.Vencimento));
-    curr.Parameters.Add(new NpgsqlParameter("@descricao", generalInfo.Descricao));
-    curr.Parameters.Add(new NpgsqlParameter("@observacao", generalInfo.Observacao));
-    curr.ExecuteNonQuery();
+    using var cursor = _conn.CreateCommand();
+    cursor.Parameters.Clear();
+    cursor.CommandText = @"INSERT INTO relatorios (arquivo, piscina, referencia, recursos_qnt, servicos_qnt)
+        VALUES (@arquivo, @piscina, @referencia, @recursos_qnt, @servicos_qnt)";
+    cursor.Parameters.Add(new NpgsqlParameter("@arquivo", relatorio.Arquivo));
+    cursor.Parameters.Add(new NpgsqlParameter("@piscina", relatorio.Piscina));
+    cursor.Parameters.Add(new NpgsqlParameter("@referencia", relatorio.Referencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@recursos_qnt", relatorio.RecursosQnt));
+    cursor.Parameters.Add(new NpgsqlParameter("@servicos_qnt", relatorio.ServicosQnt));
+    cursor.ExecuteNonQuery();
   }
 
-  public void AddFinalizaInfo(List<FinalizaInfo> finalizaInfos)
+  public void AddServico(Servico servico)
   {
-    using var curr = _conn.CreateCommand();
+    using var cursor = _conn.CreateCommand();
+    cursor.Parameters.Clear();
+    cursor.CommandText = @"INSERT INTO servicos (relatorio_id, recurso, nota, atividade, situacao_id, finalizacao, criado_em, atualizado_em, observacao)
+        VALUES (@relatorio_id, @recurso, @nota, @atividade, @situacao_id, @finalizacao, @criado_em, @atualizado_em, @observacao)";
+    cursor.Parameters.Add(new NpgsqlParameter("@relatorio_id", servico.RelatorioId));
+    cursor.Parameters.Add(new NpgsqlParameter("@recurso", servico.Recurso));
+    cursor.Parameters.Add(new NpgsqlParameter("@nota", servico.Nota));
+    cursor.Parameters.Add(new NpgsqlParameter("@atividade", servico.AtividadeId));
+    cursor.Parameters.Add(new NpgsqlParameter("@situacao_id", servico.SituacaoId));
+    cursor.Parameters.Add(new NpgsqlParameter("@finalizacao", servico.Finalizacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@criado_em", servico.CriadoEm));
+    cursor.Parameters.Add(new NpgsqlParameter("@atualizado_em", servico.AtualizadoEm));
+    cursor.Parameters.Add(new NpgsqlParameter("@observacao", servico.Observacao ?? (object)DBNull.Value));
+    cursor.ExecuteNonQuery();
+  }
+
+
+  public void AddServicos(List<Servico> servicos)
+  {
+    using var cursor = _conn.CreateCommand();
     using var transaction = _conn.BeginTransaction();
-    curr.Transaction = transaction;
-    curr.CommandText = @"INSERT INTO finaliza (notaservico, codigo, quantidade) VALUES (@notaservico, @codigo, @quantidade)";
-    foreach (var finalizaInfo in finalizaInfos)
+    cursor.Transaction = transaction;
+    cursor.CommandText = @"INSERT INTO servicos (relatorio_id, recurso, nota, atividade, situacao_id, finalizacao, criado_em, atualizado_em, observacao)
+        VALUES (@relatorio_id, @recurso, @nota, @atividade, @situacao_id, @finalizacao, @criado_em, @atualizado_em, @observacao)";
+    foreach (var servico in servicos)
     {
-      curr.Parameters.Clear();
-      curr.Parameters.Add(new NpgsqlParameter("@notaservico", finalizaInfo.NotaServico));
-      curr.Parameters.Add(new NpgsqlParameter("@codigo", finalizaInfo.Codigo));
-      curr.Parameters.Add(new NpgsqlParameter("@quantidade", finalizaInfo.Quantidade));
-      curr.ExecuteNonQuery();
+      cursor.Parameters.Clear();
+      cursor.Parameters.Add(new NpgsqlParameter("@relatorio_id", servico.RelatorioId));
+      cursor.Parameters.Add(new NpgsqlParameter("@recurso", servico.Recurso));
+      cursor.Parameters.Add(new NpgsqlParameter("@nota", servico.Nota));
+      cursor.Parameters.Add(new NpgsqlParameter("@atividade", servico.AtividadeId));
+      cursor.Parameters.Add(new NpgsqlParameter("@situacao_id", servico.SituacaoId));
+      cursor.Parameters.Add(new NpgsqlParameter("@created_at", servico.CriadoEm));
+      cursor.Parameters.Add(new NpgsqlParameter("@updated_at", servico.AtualizadoEm));
+      cursor.Parameters.Add(new NpgsqlParameter("@observation", servico.Observacao ?? (object)DBNull.Value));
+      cursor.ExecuteNonQuery();
     }
     transaction.Commit();
   }
 
-  public void AddMaterialInfo(List<MaterialInfo> materialInfos)
+  public List<Servico> GetServicos()
   {
-    using var curr = _conn.CreateCommand();
-    using var transaction = _conn.BeginTransaction();
-    curr.Transaction = transaction;
-    curr.CommandText = @"INSERT INTO material (nota, tipo, codigo, serie, descricao, quantidade, origem)
-      VALUES (@nota, @tipo, @codigo, @serie, @descricao, @quantidade, @origem)";
-    foreach (var materialInfo in materialInfos)
+    var servicos = new List<Servico>();
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"SELECT identificador, nota, atividade, situacao_id, finalizacao, criado_em, atualizado_em, observacao
+        FROM servicos WHERE situacao_id <> 201";
+    using var reader = cursor.ExecuteReader();
+    while (reader.Read())
     {
-      curr.Parameters.Clear();
-      curr.Parameters.Add(new NpgsqlParameter("@nota", materialInfo.Nota));
-      curr.Parameters.Add(new NpgsqlParameter("@tipo", materialInfo.Tipo));
-      curr.Parameters.Add(new NpgsqlParameter("@codigo", materialInfo.Codigo));
-      curr.Parameters.Add(new NpgsqlParameter("@serie", materialInfo.Serie));
-      curr.Parameters.Add(new NpgsqlParameter("@descricao", materialInfo.Descricao));
-      curr.Parameters.Add(new NpgsqlParameter("@quantidade", materialInfo.Quantidade));
-      curr.Parameters.Add(new NpgsqlParameter("@origem", materialInfo.Origem));
-      curr.ExecuteNonQuery();
+      servicos.Add(new Servico
+      {
+        Identificador = reader.GetInt32(0),
+        RelatorioId = reader.GetInt32(1),
+        Nota = reader.GetInt64(2),
+        AtividadeId = reader.GetInt64(3),
+        SituacaoId = reader.GetInt32(4),
+        Finalizacao = reader.GetString(5),
+        CriadoEm = reader.GetDateTime(6),
+        AtualizadoEm = reader.GetDateTime(7),
+        Observacao = reader.IsDBNull(8) ? null : reader.GetString(8)
+      });
+    }
+    return servicos;
+  }
+
+  public void PutServico(Servico servico)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"UPDATE servicos SET situacao_id = @situacao_id, atualizado_em = @atualizado_em, observacao = @observacao
+        WHERE identificador = @identificador";
+    cursor.Parameters.Clear();
+    cursor.Parameters.Add(new NpgsqlParameter("@identificador", servico.Identificador));
+    cursor.Parameters.Add(new NpgsqlParameter("@situacao_id", servico.SituacaoId));
+    cursor.Parameters.Add(new NpgsqlParameter("@atualizado_em", servico.AtualizadoEm));
+    cursor.Parameters.Add(new NpgsqlParameter("@observacao", servico.Observacao ?? (object)DBNull.Value));
+    cursor.ExecuteNonQuery();
+  }
+
+  public void AddInformacao(Informacao informacao)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"INSERT INTO general (servico_id, situacao_id, dano_tipo, vencimento, descricao, observacao)
+        VALUES (@servico_id, @situacao_id, @dano_tipo, @vencimento, @descricao, @observacao)";
+    cursor.Parameters.Clear();
+    cursor.Parameters.Add(new NpgsqlParameter("@servico_id", informacao.ServicoId));
+    cursor.Parameters.Add(new NpgsqlParameter("@situacao_id", informacao.SituacaoId));
+    cursor.Parameters.Add(new NpgsqlParameter("@dano_tipo", informacao.DanoTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@vencimento", informacao.Vencimento));
+    cursor.Parameters.Add(new NpgsqlParameter("@descricao", informacao.Descricao));
+    cursor.Parameters.Add(new NpgsqlParameter("@observacao", informacao.Observacao));
+    cursor.ExecuteNonQuery();
+  }
+
+  public void AddFinalizacoes(List<Finalizacao> finalizacoes)
+  {
+    using var cursor = _conn.CreateCommand();
+    using var transaction = _conn.BeginTransaction();
+    cursor.Transaction = transaction;
+    cursor.CommandText = @"INSERT INTO finaliza (servico_id, codigo, quantidade)
+        VALUES (@servico_id, @codigo, @quantidade)";
+    foreach (var finalizacao in finalizacoes)
+    {
+      cursor.Parameters.Clear();
+      cursor.Parameters.Add(new NpgsqlParameter("@servico_id", finalizacao.ServicoId));
+      cursor.Parameters.Add(new NpgsqlParameter("@codigo", finalizacao.Codigo));
+      cursor.Parameters.Add(new NpgsqlParameter("@quantidade", finalizacao.Quantidade));
+      cursor.ExecuteNonQuery();
     }
     transaction.Commit();
   }
 
-  public void AddOcorrenciaInfo(OcorrenciaInfo ocorrenciaInfo)
+  public void AddMateriais(List<Material> materiais)
   {
-    using var curr = _conn.CreateCommand();
-    curr.CommandText = @"INSERT INTO ocorrencia (
-      notaservico, caixatipo, caixamodelo, numerotoi, nometitular, documentotipo, documentonum, residenciaclasse,
+    using var cursor = _conn.CreateCommand();
+    using var transaction = _conn.BeginTransaction();
+    cursor.Transaction = transaction;
+    cursor.CommandText = @"INSERT INTO material (servico_id, tipo_id, lote, serie, descricao, quantidade, origem_id)
+      VALUES (@servico_id, @tipo_id, @lote, @serie, @descricao, @quantidade, @origem_id)";
+    foreach (var material in materiais)
+    {
+      cursor.Parameters.Clear();
+      cursor.Parameters.Add(new NpgsqlParameter("@servico_id", material.ServicoId));
+      cursor.Parameters.Add(new NpgsqlParameter("@tipo_id", material.TipoId));
+      cursor.Parameters.Add(new NpgsqlParameter("@lote", material.Lote));
+      cursor.Parameters.Add(new NpgsqlParameter("@serie", material.Serie));
+      cursor.Parameters.Add(new NpgsqlParameter("@descricao", material.Descricao));
+      cursor.Parameters.Add(new NpgsqlParameter("@quantidade", material.Quantidade));
+      cursor.Parameters.Add(new NpgsqlParameter("@origem_id", material.OrigemId));
+      cursor.ExecuteNonQuery();
+    }
+    transaction.Commit();
+  }
+
+  public void Addocorrencia(Ocorrencia ocorrencia)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"INSERT INTO ocorrencias (
+      servico_id, caixatipo, caixamodelo, numerotoi, nometitular, documentotipo, documentonum, residenciaclasse,
       motivoinspecao, instalacaosuspensa, instalacaonormalizada, consumidoracompanhou, clienteautorizoulevantamento,
       clientesolicitoupericia, clientequalassinou, clienterecusouassinar, clienterecusoureceber, fisicoentreguetoi,
       quantidadeevidencias, existenciaevidencias, descricaoirregularidade,
@@ -93,7 +184,7 @@ public sealed class Database : IDisposable
       declarantetipoocupacao, declaranteqntresidentes, declaranteemail, declarantecelular,
       selagemtampos, selagembornes, selagemparafuso, selagemtrava, selagemtampa, selagembase, selagemgeral
     ) VALUES (
-      @notaservico, @caixatipo, @caixamodelo, @numerotoi, @nometitular, @documentotipo, @documentonum, @residenciaclasse,
+      @servico_id, @caixatipo, @caixamodelo, @numerotoi, @nometitular, @documentotipo, @documentonum, @residenciaclasse,
       @motivoinspecao, @instalacaosuspensa, @instalacaonormalizada, @consumidoracompanhou, @clienteautorizoulevantamento,
       @clientesolicitoupericia, @clientequalassinou, @clienterecusouassinar, @clienterecusoureceber, @fisicoentreguetoi,
       @quantidadeevidencias, @existenciaevidencias, @descricaoirregularidade,
@@ -104,123 +195,69 @@ public sealed class Database : IDisposable
       @declarantetipoocupacao, @declaranteqntresidentes, @declaranteemail, @declarantecelular,
       @selagemtampos, @selagembornes, @selagemparafuso, @selagemtrava, @selagemtampa, @selagembase, @selagemgeral
     )";
-    curr.Parameters.Clear();
-    curr.Parameters.Add(new NpgsqlParameter("@notaservico", ocorrenciaInfo.NotaServico));
-    curr.Parameters.Add(new NpgsqlParameter("@caixatipo", ocorrenciaInfo.CaixaTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@caixamodelo", ocorrenciaInfo.CaixaModelo));
-    curr.Parameters.Add(new NpgsqlParameter("@numerotoi", ocorrenciaInfo.NumeroToi));
-    curr.Parameters.Add(new NpgsqlParameter("@nometitular", ocorrenciaInfo.NomeTitular));
-    curr.Parameters.Add(new NpgsqlParameter("@documentotipo", ocorrenciaInfo.DocumentoTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@documentonum", ocorrenciaInfo.DocumentoNum));
-    curr.Parameters.Add(new NpgsqlParameter("@residenciaclasse", ocorrenciaInfo.ResidenciaClasse));
+    cursor.Parameters.Clear();
+    cursor.Parameters.Add(new NpgsqlParameter("@servico_id", ocorrencia.ServicoId));
+    cursor.Parameters.Add(new NpgsqlParameter("@caixatipo", ocorrencia.CaixaTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@caixamodelo", ocorrencia.CaixaModelo));
+    cursor.Parameters.Add(new NpgsqlParameter("@numerotoi", ocorrencia.NumeroToi));
+    cursor.Parameters.Add(new NpgsqlParameter("@nometitular", ocorrencia.NomeTitular));
+    cursor.Parameters.Add(new NpgsqlParameter("@documentotipo", ocorrencia.DocumentoTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@documentonum", ocorrencia.DocumentoNum));
+    cursor.Parameters.Add(new NpgsqlParameter("@residenciaclasse", ocorrencia.ResidenciaClasse));
 
-    curr.Parameters.Add(new NpgsqlParameter("@motivoinspecao", ocorrenciaInfo.MotivoInspecao));
-    curr.Parameters.Add(new NpgsqlParameter("@instalacaosuspensa", ocorrenciaInfo.InstalacaoSuspensa));
-    curr.Parameters.Add(new NpgsqlParameter("@instalacaonormalizada", ocorrenciaInfo.InstalacaoNormalizada));
-    curr.Parameters.Add(new NpgsqlParameter("@consumidoracompanhou", ocorrenciaInfo.ConsumidorAcompanhou));
-    curr.Parameters.Add(new NpgsqlParameter("@clienteautorizoulevantamento", ocorrenciaInfo.ClienteAutorizouLevantamento));
-    curr.Parameters.Add(new NpgsqlParameter("@clientesolicitoupericia", ocorrenciaInfo.ClienteSolicitouPericia));
-    curr.Parameters.Add(new NpgsqlParameter("@clientequalassinou", ocorrenciaInfo.ClienteQualAssinou));
-    curr.Parameters.Add(new NpgsqlParameter("@clienterecusouassinar", ocorrenciaInfo.ClienteRecusouAssinar));
-    curr.Parameters.Add(new NpgsqlParameter("@clienterecusoureceber", ocorrenciaInfo.ClienteRecusouReceber));
-    curr.Parameters.Add(new NpgsqlParameter("@fisicoentreguetoi", ocorrenciaInfo.FisicoEntregueTOI));
-    curr.Parameters.Add(new NpgsqlParameter("@quantidadeevidencias", ocorrenciaInfo.QuantidadeEvidencias));
-    curr.Parameters.Add(new NpgsqlParameter("@existenciaevidencias", ocorrenciaInfo.ExistenciaEvidencias));
-    curr.Parameters.Add(new NpgsqlParameter("@descricaoirregularidade", ocorrenciaInfo.DescricaoIrregularidade));
+    cursor.Parameters.Add(new NpgsqlParameter("@motivoinspecao", ocorrencia.MotivoInspecao));
+    cursor.Parameters.Add(new NpgsqlParameter("@instalacaosuspensa", ocorrencia.InstalacaoSuspensa));
+    cursor.Parameters.Add(new NpgsqlParameter("@instalacaonormalizada", ocorrencia.InstalacaoNormalizada));
+    cursor.Parameters.Add(new NpgsqlParameter("@consumidoracompanhou", ocorrencia.ConsumidorAcompanhou));
+    cursor.Parameters.Add(new NpgsqlParameter("@clienteautorizoulevantamento", ocorrencia.ClienteAutorizouLevantamento));
+    cursor.Parameters.Add(new NpgsqlParameter("@clientesolicitoupericia", ocorrencia.ClienteSolicitouPericia));
+    cursor.Parameters.Add(new NpgsqlParameter("@clientequalassinou", ocorrencia.ClienteQualAssinou));
+    cursor.Parameters.Add(new NpgsqlParameter("@clienterecusouassinar", ocorrencia.ClienteRecusouAssinar));
+    cursor.Parameters.Add(new NpgsqlParameter("@clienterecusoureceber", ocorrencia.ClienteRecusouReceber));
+    cursor.Parameters.Add(new NpgsqlParameter("@fisicoentreguetoi", ocorrencia.FisicoEntregueTOI));
+    cursor.Parameters.Add(new NpgsqlParameter("@quantidadeevidencias", ocorrencia.QuantidadeEvidencias));
+    cursor.Parameters.Add(new NpgsqlParameter("@existenciaevidencias", ocorrencia.ExistenciaEvidencias));
+    cursor.Parameters.Add(new NpgsqlParameter("@descricaoirregularidade", ocorrencia.DescricaoIrregularidade));
 
-    curr.Parameters.Add(new NpgsqlParameter("@grupotarifarico", ocorrenciaInfo.GrupoTarifarico));
-    curr.Parameters.Add(new NpgsqlParameter("@ligacaotipo", ocorrenciaInfo.LigacaoTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@quantidadeelementos", ocorrenciaInfo.QuantidadeElementos));
-    curr.Parameters.Add(new NpgsqlParameter("@fornecimentotipo", ocorrenciaInfo.FornecimentoTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@tensaotipo", ocorrenciaInfo.TensaoTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@tensaonivel", ocorrenciaInfo.TensaoNivel));
-    curr.Parameters.Add(new NpgsqlParameter("@ramaltipo", ocorrenciaInfo.RamalTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@sistemaencapsulado", ocorrenciaInfo.SistemaEncapsulado));
+    cursor.Parameters.Add(new NpgsqlParameter("@grupotarifarico", ocorrencia.GrupoTarifarico));
+    cursor.Parameters.Add(new NpgsqlParameter("@ligacaotipo", ocorrencia.LigacaoTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@quantidadeelementos", ocorrencia.QuantidadeElementos));
+    cursor.Parameters.Add(new NpgsqlParameter("@fornecimentotipo", ocorrencia.FornecimentoTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@tensaotipo", ocorrencia.TensaoTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@tensaonivel", ocorrencia.TensaoNivel));
+    cursor.Parameters.Add(new NpgsqlParameter("@ramaltipo", ocorrencia.RamalTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@sistemaencapsulado", ocorrencia.SistemaEncapsulado));
 
-    curr.Parameters.Add(new NpgsqlParameter("@medidortipo", ocorrenciaInfo.MedidorTipo));
-    curr.Parameters.Add(new NpgsqlParameter("@medidornumero", ocorrenciaInfo.MedidorNumero));
-    curr.Parameters.Add(new NpgsqlParameter("@medidormarca", ocorrenciaInfo.MedidorMarca));
-    curr.Parameters.Add(new NpgsqlParameter("@medidorano", ocorrenciaInfo.MedidorAno));
-    curr.Parameters.Add(new NpgsqlParameter("@medidorpatrimonio", ocorrenciaInfo.MedidorPatrimonio));
-    curr.Parameters.Add(new NpgsqlParameter("@medidortensao", ocorrenciaInfo.MedidorTensao));
-    curr.Parameters.Add(new NpgsqlParameter("@medidoranominal", ocorrenciaInfo.MedidorANominal));
-    curr.Parameters.Add(new NpgsqlParameter("@medidoramaximo", ocorrenciaInfo.MedidorAMaximo));
-    curr.Parameters.Add(new NpgsqlParameter("@medidorconstante", ocorrenciaInfo.MedidorConstante));
-    curr.Parameters.Add(new NpgsqlParameter("@medidorlocalizacao", ocorrenciaInfo.MedidorLocalizacao));
-    curr.Parameters.Add(new NpgsqlParameter("@medidorobservacao", ocorrenciaInfo.MedidorObservacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidortipo", ocorrencia.MedidorTipo));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidornumero", ocorrencia.MedidorNumero));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidormarca", ocorrencia.MedidorMarca));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidorano", ocorrencia.MedidorAno));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidorpatrimonio", ocorrencia.MedidorPatrimonio));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidortensao", ocorrencia.MedidorTensao));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidoranominal", ocorrencia.MedidorANominal));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidoramaximo", ocorrencia.MedidorAMaximo));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidorconstante", ocorrencia.MedidorConstante));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidorlocalizacao", ocorrencia.MedidorLocalizacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@medidorobservacao", ocorrencia.MedidorObservacao));
 
-    curr.Parameters.Add(new NpgsqlParameter("@declarantenomecompleto", ocorrenciaInfo.DeclaranteNomeCompleto));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantegrauafiinidade", ocorrenciaInfo.DeclaranteGrauAfiinidade));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantedocumento", ocorrenciaInfo.DeclaranteDocumento));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantetempoocupacao", ocorrenciaInfo.DeclaranteTempoOcupacao));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantetempounidade", ocorrenciaInfo.DeclaranteTempoUnidade));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantetipoocupacao", ocorrenciaInfo.DeclaranteTipoOcupacao));
-    curr.Parameters.Add(new NpgsqlParameter("@declaranteqntresidentes", ocorrenciaInfo.DeclaranteQntResidentes));
-    curr.Parameters.Add(new NpgsqlParameter("@declaranteemail", ocorrenciaInfo.DeclaranteEmail));
-    curr.Parameters.Add(new NpgsqlParameter("@declarantecelular", ocorrenciaInfo.DeclaranteCelular));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantenomecompleto", ocorrencia.DeclaranteNomeCompleto));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantegrauafiinidade", ocorrencia.DeclaranteGrauAfiinidade));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantedocumento", ocorrencia.DeclaranteDocumento));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantetempoocupacao", ocorrencia.DeclaranteTempoOcupacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantetempounidade", ocorrencia.DeclaranteTempoUnidade));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantetipoocupacao", ocorrencia.DeclaranteTipoOcupacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@declaranteqntresidentes", ocorrencia.DeclaranteQntResidentes));
+    cursor.Parameters.Add(new NpgsqlParameter("@declaranteemail", ocorrencia.DeclaranteEmail));
+    cursor.Parameters.Add(new NpgsqlParameter("@declarantecelular", ocorrencia.DeclaranteCelular));
 
-    curr.Parameters.Add(new NpgsqlParameter("@selagemtampos", ocorrenciaInfo.SelagemTampos));
-    curr.Parameters.Add(new NpgsqlParameter("@selagembornes", ocorrenciaInfo.SelagemBornes));
-    curr.Parameters.Add(new NpgsqlParameter("@selagemparafuso", ocorrenciaInfo.SelagemParafuso));
-    curr.Parameters.Add(new NpgsqlParameter("@selagemtrava", ocorrenciaInfo.SelagemTrava));
-    curr.Parameters.Add(new NpgsqlParameter("@selagemtampa", ocorrenciaInfo.SelagemTampa));
-    curr.Parameters.Add(new NpgsqlParameter("@selagembase", ocorrenciaInfo.SelagemBase));
-    curr.Parameters.Add(new NpgsqlParameter("@selagemgeral", ocorrenciaInfo.SelagemGeral));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagemtampos", ocorrencia.SelagemTampos));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagembornes", ocorrencia.SelagemBornes));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagemparafuso", ocorrencia.SelagemParafuso));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagemtrava", ocorrencia.SelagemTrava));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagemtampa", ocorrencia.SelagemTampa));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagembase", ocorrencia.SelagemBase));
+    cursor.Parameters.Add(new NpgsqlParameter("@selagemgeral", ocorrencia.SelagemGeral));
 
-    curr.ExecuteNonQuery();
-  }
-
-  public void AddOrderList(List<OrderInfo> orders)
-  {
-    using var curr = _conn.CreateCommand();
-    using var transaction = _conn.BeginTransaction();
-    curr.Transaction = transaction;
-    curr.CommandText = @"INSERT INTO ordenacao (order_number, activity_id, status_code, created_at, updated_at, observation) VALUES (@order_number, @activity_id, @status_code, @created_at, @updated_at, @observation)";
-    foreach (var order in orders)
-    {
-      curr.Parameters.Clear();
-      curr.Parameters.Add(new NpgsqlParameter("@order_number", order.OrderNumber));
-      curr.Parameters.Add(new NpgsqlParameter("@activity_id", order.ActivityId));
-      curr.Parameters.Add(new NpgsqlParameter("@status_code", order.StatusCode));
-      curr.Parameters.Add(new NpgsqlParameter("@created_at", order.CreatedAt));
-      curr.Parameters.Add(new NpgsqlParameter("@updated_at", order.UpdatedAt));
-      curr.Parameters.Add(new NpgsqlParameter("@observation", order.Observation ?? (object)DBNull.Value));
-      curr.ExecuteNonQuery();
-    }
-    transaction.Commit();
-  }
-
-  public List<OrderInfo> GetOrderList()
-  {
-    var orders = new List<OrderInfo>();
-    using var curr = _conn.CreateCommand();
-    curr.CommandText = @"SELECT identifier, order_number, activity_id, status_code, created_at, updated_at, observation FROM ordenacao";
-    using var reader = curr.ExecuteReader();
-    while (reader.Read())
-    {
-      orders.Add(new OrderInfo
-      {
-        Identifier = reader.GetInt64(0),
-        OrderNumber = reader.GetInt64(1),
-        ActivityId = reader.IsDBNull(2) ? 0 : reader.GetInt64(2),
-        StatusCode = reader.GetInt32(3),
-        CreatedAt = reader.GetDateTime(4),
-        UpdatedAt = reader.GetDateTime(5),
-        Observation = reader.IsDBNull(6) ? null : reader.GetString(6)
-      });
-    }
-    return orders;
-  }
-
-  public void PutOrderInfo(OrderInfo item)
-  {
-    using var curr = _conn.CreateCommand();
-    curr.CommandText = @"UPDATE ordenacao SET status_code = @status_code, updated_at = @updated_at, observation = @observation WHERE identifier = @identifier";
-    curr.Parameters.Clear();
-    curr.Parameters.Add(new NpgsqlParameter("@identifier", item.Identifier));
-    curr.Parameters.Add(new NpgsqlParameter("@status_code", item.StatusCode));
-    curr.Parameters.Add(new NpgsqlParameter("@updated_at", item.UpdatedAt));
-    curr.Parameters.Add(new NpgsqlParameter("@observation", item.Observation ?? (object)DBNull.Value));
-    curr.ExecuteNonQuery();
+    cursor.ExecuteNonQuery();
   }
 }
