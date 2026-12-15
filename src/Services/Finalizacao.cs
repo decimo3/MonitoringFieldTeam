@@ -1,6 +1,6 @@
 using Serilog;
 using MonitoringFieldTeam.Helpers;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Models;
 namespace MonitoringFieldTeam.Service
 {
   public static class Finalizador
@@ -9,13 +9,14 @@ namespace MonitoringFieldTeam.Service
     {
       return tempo > 0 ? (Double)tempo/60/24 : 0;
     }
+
     private static Boolean HasInfo2FinalReport(List<Espelho> espelhos)
     {
       if (espelhos.Count == 0) return false;
       var pendentes = espelhos.Where(e => e.queue_end_left < 0).ToList();
       foreach (var pendente in pendentes)
       {
-        if(pendente.servicos.Where(s => s.data_activity_status == Servico.Status.pending).Count() > 0) return false;
+        if(pendente.servicos.Any(s => s.data_activity_status == Servico.Status.pending)) return false;
         var ultimo_servico = pendente.servicos.OrderBy(s => s.start).FirstOrDefault();
         if(ultimo_servico == null) continue;
         var hora_encerramento_ultima_nota = TimeSpan.FromMinutes(ultimo_servico.start + ultimo_servico.dur);
@@ -25,19 +26,10 @@ namespace MonitoringFieldTeam.Service
       }
       return true;
     }
-    public static string CreateReport(List<Relatorio_DTO> relatorios, String bucketName, DateOnly dateLabel)
+
+    public static List<Relatorio> Finalizacao(List<Espelho> espelhos, DateOnly datalabel, Boolean check_pending = true)
     {
-      var tailpath = relatorios.Any() ? "done" : "void";
-      var filename = $"{dateLabel.ToString("yyyyMMdd")}_{bucketName}.{tailpath}.csv";
-      var filepath = System.IO.Path.Combine(Configuration.GetString("DATAPATH"), filename);
-      var csv = relatorios.Any() ? ListObjectsToCSV(relatorios) : string.Empty;
-      System.IO.File.WriteAllText(filepath, csv);
-      Log.Information("Relatório '{filename}' exportado!\n{csv}", filename, csv);
-      return filepath;
-    }
-    public static List<Relatorio_DTO> Finalizacao(List<Espelho> espelhos, DateOnly datalabel, Boolean check_pending = true)
-    {
-      var relatorios = new List<Relatorio_DTO>();
+      var relatorios = new List<Relatorio>();
       if (check_pending)
         if (!HasInfo2FinalReport(espelhos))
           return relatorios;
@@ -131,27 +123,9 @@ namespace MonitoringFieldTeam.Service
         relatorio.proporcao_produtivo = relatorio.tempo_produtivo / relatorio.tempo_ocupacao;
         relatorio.proporcao_eficiencia = 1; // TODO - Coletar o valor correto de acordo com o relatório do IDG
         relatorio.proporcao_indice = relatorio.proporcao_ocupacao * relatorio.proporcao_produtivo * relatorio.proporcao_eficiencia;
-        var relatorio_dto = new Relatorio_DTO(relatorio);
-        relatorios.Add(relatorio_dto);
+        relatorios.Add(relatorio);
       }
       return relatorios;
-    }
-    public static bool TemFinalizacao(DateOnly data, String piscina)
-    {
-      var balde = piscina.Split('>').Last();
-      var downfolder = Configuration.GetString("DATAPATH");
-      var filename_done = Path.Combine(downfolder, $"{data.ToString("yyyyMMdd")}_{balde}.done.csv");
-      var filename_send = Path.Combine(downfolder, $"{data.ToString("yyyyMMdd")}_{balde}.send.csv");
-      var filename_void = Path.Combine(downfolder, $"{data.ToString("yyyyMMdd")}_{balde}.void.csv");
-      return File.Exists(filename_done) || File.Exists(filename_send) || File.Exists(filename_void);
-    }
-    public static string ListObjectsToCSV<T>(IList<T> values)
-    {
-      using var text = new StringWriter();
-      using var writer = new CsvHelper.CsvWriter(text,
-          System.Globalization.CultureInfo.CurrentCulture);
-      writer.WriteRecords(values);
-      return text.ToString();
     }
   }
 }
