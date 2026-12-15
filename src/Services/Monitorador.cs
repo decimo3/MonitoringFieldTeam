@@ -1,5 +1,5 @@
 using MonitoringFieldTeam.Helpers;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Models;
 using Serilog;
 using MonitoringFieldTeam.WebScraper;
 namespace MonitoringFieldTeam.Service;

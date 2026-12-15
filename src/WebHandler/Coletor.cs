@@ -1,6 +1,6 @@
 using Serilog;
 using MonitoringFieldTeam.Helpers;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Models;
 namespace MonitoringFieldTeam.WebScraper;
 
 public static class Coletor
