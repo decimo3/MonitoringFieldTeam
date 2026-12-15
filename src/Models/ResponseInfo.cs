@@ -1,13 +1,14 @@
+using MonitoringFieldTeam.Entities;
 namespace MonitoringFieldTeam.Models;
 /// <summary>
 /// Class that hold all info get from server mode
 /// </summary>
 public class ResponseInfo
 {
-  public GeneralInfo? GeneralInfo { get; set; }
-  public List<FinalizaInfo>? FinalizaInfo { get; set; }
-  public List<MaterialInfo>? MaterialInfo { get; set; }
-  public OcorrenciaInfo? OcorrenciaInfo { get; set; }
-  public List<String>? UploadsInfo { get; set; }
-  public List<String>? EvidenceInfo { get; set; }
+  public Informacao? Informacoes { get; set; }
+  public List<Finalizacao>? Finalizacoes { get; set; }
+  public List<Material>? Materiais { get; set; }
+  public Ocorrencia? Ocorrencias { get; set; }
+  public List<String>? Capturas { get; set; }
+  public List<String>? Evidencias { get; set; }
 }
