@@ -8,6 +8,7 @@ public static class Retroativo
 {
   public static void Relatorios(WebHandler.WebHandler handler)
   {
+    using var database = new Database();
     Parametrizador.VerificarPagina(handler);
     Log.Information("Verificando relatórios retroativos...");
     var now = DateOnly.FromDateTime(DateTime.Now);
@@ -20,29 +21,23 @@ public static class Retroativo
       foreach (var piscina in Configuration.GetArray("RECURSO"))
       {
         var balde = piscina.Split('>').Last();
-        if (Finalizador.TemFinalizacao(dia, balde) && ReportDownloader.TemRelatorio(balde, dia))
+        if (database.HasResumos(dia, balde) && database.HasRelatorio(dia, balde))
           continue;
         TrocarData(handler, dia);
         Atualizador.SelecionarBalde(handler, piscina, true);
         Atualizador.Atualizar(handler);
-        if (!Finalizador.TemFinalizacao(dia, balde))
+        if (!database.HasResumos(dia, balde))
         {
           Log.Information("Finalização retroativa: balde '{balde}'", balde);
           var espelhos = Coletor.Coletar(handler);
           var relatorios = Finalizador.Finalizacao(espelhos, dia, false);
-          var filename = Finalizador.CreateReport(relatorios, balde, dia);
-          #if !DEBUG
-            Telegram.SendDocument(balde, filename);
-          #endif
+          database.AddResumos(Converter.RelatoriosToResumos(relatorios));
         }
-        if (!ReportDownloader.TemRelatorio(balde, dia))
+        if (!database.HasRelatorio(dia, balde))
         {
           Log.Information("Relatório retroativo: balde '{balde}'", balde);
           var reportpath = ReportDownloader.Download(handler, balde, dia);
-          #if !DEBUG
-            if (reportpath is not null)
-              Telegram.SendDocument(balde, reportpath);
-          #endif
+          // TODO - Do something with this report, like delegator consumer
         }
         Atualizador.SelecionarBalde(handler, piscina, false);
       }

@@ -9,12 +9,13 @@ public static class Monitorador
   private static int contador_de_baldes = 0;
   public static void Monitorar(WebHandler.WebHandler handler)
   {
+    using var database = new Database();
     var piscinas = Configuration.GetArray("RECURSO");
     var datapath = Configuration.GetString("DATAPATH");
     while (true)
     {
       var piscina = piscinas[contador_de_baldes];
-      if (Finalizador.TemFinalizacao(DateOnly.FromDateTime(DateTime.Now), piscina))
+      if (database.HasResumos(DateOnly.FromDateTime(DateTime.Now), piscina))
       {
         contador_de_baldes = (contador_de_baldes + 1) % piscinas.Length;
         continue;
@@ -48,9 +49,7 @@ public static class Monitorador
       }
       Log.Information("Serviços finalizados!");
       Log.Information("Criando relatório final...");
-      var report_path = Finalizador.CreateReport(finalizacoes, balde, date);
-      Log.Information("Enviando o relatório...");
-      Telegram.SendDocument(balde, report_path);
+      database.AddResumos(Converter.RelatoriosToResumos(finalizacoes));
       contador_de_baldes = (contador_de_baldes + 1) % piscinas.Length;
     }
   }
