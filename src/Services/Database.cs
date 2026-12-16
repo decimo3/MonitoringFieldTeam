@@ -34,6 +34,16 @@ public sealed class Database : IDisposable
     cursor.ExecuteNonQuery();
   }
 
+  public Boolean HasRelatorio(DateOnly referencia, String piscina)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"SELECT COUNT(*) FROM relatorios WHERE referencia = @referencia AND piscina = @piscina";
+    cursor.Parameters.Add(new NpgsqlParameter("@referencia", referencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@piscina", piscina));
+    var total = cursor.ExecuteScalar();
+    return total != null && Convert.ToInt64(total) > 0;
+  }
+
   public void AddServico(Servico servico)
   {
     using var cursor = _conn.CreateCommand();
