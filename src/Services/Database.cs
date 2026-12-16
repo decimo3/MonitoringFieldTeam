@@ -260,4 +260,122 @@ public sealed class Database : IDisposable
 
     cursor.ExecuteNonQuery();
   }
+
+  public void AddResumo(Resumo resumo)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.Parameters.Clear();
+    cursor.CommandText = @"INSERT INTO resumos (referencia, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
+        login_considerado, logout_considerado, checklist_tempo, checklist_considerado, saida_canteiro, atraso_startup, intervalo_tempo,
+        intervalo_considerado, tempo_indisponivel, jornada_tempo, jornada_considerado, tempo_deslocando, tempo_executando, tempo_rejeitando,
+        final_deslocando, estima_deslocando, estima_executando, tempo_ocupacao, tempo_ociosidade, tempo_produtivo, roteiro_alerta, roteiro_parado,
+        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@referencia,
+        @recurso, @login_calendario, @logout_calendario, @login_horario, @logout_horario, @login_considerado, @logout_considerado, @checklist_tempo,
+        @checklist_considerado, @saida_canteiro, @atraso_startup, @intervalo_tempo, @intervalo_considerado, @tempo_indisponivel, @jornada_tempo,
+        @jornada_considerado, @tempo_deslocando, @tempo_executando, @tempo_rejeitando, @final_deslocando, @estima_deslocando, @estima_executando,
+        @tempo_ocupacao, @tempo_ociosidade, @tempo_produtivo, @roteiro_alerta, @roteiro_parado, @roteiro_andando, @roteiro_desligado,
+        @proporcao_ocupacao, @proporcao_produtivo, @proporcao_eficiencia, @proporcao_indice)";
+
+    cursor.Parameters.Add(new NpgsqlParameter("@referencia", resumo.Referencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@recurso", resumo.Recurso));
+    cursor.Parameters.Add(new NpgsqlParameter("@login_calendario", resumo.LoginCalendario));
+    cursor.Parameters.Add(new NpgsqlParameter("@logout_calendario", resumo.LogoutCalendario));
+    cursor.Parameters.Add(new NpgsqlParameter("@login_horario", resumo.LoginHorario));
+    cursor.Parameters.Add(new NpgsqlParameter("@logout_horario", resumo.LogoutHorario));
+    cursor.Parameters.Add(new NpgsqlParameter("@login_considerado", resumo.LoginConsiderado));
+    cursor.Parameters.Add(new NpgsqlParameter("@logout_considerado", resumo.LogoutConsiderado));
+    cursor.Parameters.Add(new NpgsqlParameter("@checklist_tempo", resumo.ChecklistTempo));
+    cursor.Parameters.Add(new NpgsqlParameter("@checklist_considerado", resumo.ChecklistConsiderado));
+    cursor.Parameters.Add(new NpgsqlParameter("@saida_canteiro", resumo.SaidaCanteiro));
+    cursor.Parameters.Add(new NpgsqlParameter("@atraso_startup", resumo.AtrasoStartup));
+    cursor.Parameters.Add(new NpgsqlParameter("@intervalo_tempo", resumo.IntervaloTempo));
+    cursor.Parameters.Add(new NpgsqlParameter("@intervalo_considerado", resumo.IntervaloConsiderado));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_indisponivel", resumo.TempoIndisponivel));
+    cursor.Parameters.Add(new NpgsqlParameter("@jornada_tempo", resumo.JornadaTempo));
+    cursor.Parameters.Add(new NpgsqlParameter("@jornada_considerado", resumo.JornadaConsiderado));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_deslocando", resumo.TempoDeslocando));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_executando", resumo.TempoExecutando));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_rejeitando", resumo.TempoRejeitando));
+    cursor.Parameters.Add(new NpgsqlParameter("@final_deslocando", resumo.FinalDeslocando));
+    cursor.Parameters.Add(new NpgsqlParameter("@estima_deslocando", resumo.EstimaDeslocando));
+    cursor.Parameters.Add(new NpgsqlParameter("@estima_executando", resumo.EstimaExecutando));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_ocupacao", resumo.TempoOcupacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_ociosidade", resumo.TempoOciosidade));
+    cursor.Parameters.Add(new NpgsqlParameter("@tempo_produtivo", resumo.TempoProdutivo));
+    cursor.Parameters.Add(new NpgsqlParameter("@roteiro_alerta", resumo.RoteiroAlerta));
+    cursor.Parameters.Add(new NpgsqlParameter("@roteiro_parado", resumo.RoteiroParado));
+    cursor.Parameters.Add(new NpgsqlParameter("@roteiro_andando", resumo.RoteiroAndando));
+    cursor.Parameters.Add(new NpgsqlParameter("@roteiro_desligado", resumo.RoteiroDesligado));
+    cursor.Parameters.Add(new NpgsqlParameter("@proporcao_ocupacao", resumo.ProporcaoOcupacao));
+    cursor.Parameters.Add(new NpgsqlParameter("@proporcao_produtivo", resumo.ProporcaoProdutivo));
+    cursor.Parameters.Add(new NpgsqlParameter("@proporcao_eficiencia", resumo.ProporcaoEficiencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@proporcao_indice", resumo.ProporcaoIndice));
+  }
+
+  public void AddResumos(List<Resumo> resumos)
+  {
+    using var cursor = _conn.CreateCommand();
+    using var transaction = _conn.BeginTransaction();
+    cursor.Transaction = transaction;
+    cursor.CommandText = @"INSERT INTO resumos (referencia, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
+        login_considerado, logout_considerado, checklist_tempo, checklist_considerado, saida_canteiro, atraso_startup, intervalo_tempo,
+        intervalo_considerado, tempo_indisponivel, jornada_tempo, jornada_considerado, tempo_deslocando, tempo_executando, tempo_rejeitando,
+        final_deslocando, estima_deslocando, estima_executando, tempo_ocupacao, tempo_ociosidade, tempo_produtivo, roteiro_alerta, roteiro_parado,
+        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@referencia,
+        @recurso, @login_calendario, @logout_calendario, @login_horario, @logout_horario, @login_considerado, @logout_considerado, @checklist_tempo,
+        @checklist_considerado, @saida_canteiro, @atraso_startup, @intervalo_tempo, @intervalo_considerado, @tempo_indisponivel, @jornada_tempo,
+        @jornada_considerado, @tempo_deslocando, @tempo_executando, @tempo_rejeitando, @final_deslocando, @estima_deslocando, @estima_executando,
+        @tempo_ocupacao, @tempo_ociosidade, @tempo_produtivo, @roteiro_alerta, @roteiro_parado, @roteiro_andando, @roteiro_desligado,
+        @proporcao_ocupacao, @proporcao_produtivo, @proporcao_eficiencia, @proporcao_indice)";
+    foreach (var resumo in resumos)
+    {
+      cursor.Parameters.Clear();
+      cursor.Parameters.Add(new NpgsqlParameter("@referencia", resumo.Referencia));
+      cursor.Parameters.Add(new NpgsqlParameter("@recurso", resumo.Recurso));
+      cursor.Parameters.Add(new NpgsqlParameter("@login_calendario", resumo.LoginCalendario));
+      cursor.Parameters.Add(new NpgsqlParameter("@logout_calendario", resumo.LogoutCalendario));
+      cursor.Parameters.Add(new NpgsqlParameter("@login_horario", resumo.LoginHorario));
+      cursor.Parameters.Add(new NpgsqlParameter("@logout_horario", resumo.LogoutHorario));
+      cursor.Parameters.Add(new NpgsqlParameter("@login_considerado", resumo.LoginConsiderado));
+      cursor.Parameters.Add(new NpgsqlParameter("@logout_considerado", resumo.LogoutConsiderado));
+      cursor.Parameters.Add(new NpgsqlParameter("@checklist_tempo", resumo.ChecklistTempo));
+      cursor.Parameters.Add(new NpgsqlParameter("@checklist_considerado", resumo.ChecklistConsiderado));
+      cursor.Parameters.Add(new NpgsqlParameter("@saida_canteiro", resumo.SaidaCanteiro));
+      cursor.Parameters.Add(new NpgsqlParameter("@atraso_startup", resumo.AtrasoStartup));
+      cursor.Parameters.Add(new NpgsqlParameter("@intervalo_tempo", resumo.IntervaloTempo));
+      cursor.Parameters.Add(new NpgsqlParameter("@intervalo_considerado", resumo.IntervaloConsiderado));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_indisponivel", resumo.TempoIndisponivel));
+      cursor.Parameters.Add(new NpgsqlParameter("@jornada_tempo", resumo.JornadaTempo));
+      cursor.Parameters.Add(new NpgsqlParameter("@jornada_considerado", resumo.JornadaConsiderado));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_deslocando", resumo.TempoDeslocando));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_executando", resumo.TempoExecutando));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_rejeitando", resumo.TempoRejeitando));
+      cursor.Parameters.Add(new NpgsqlParameter("@final_deslocando", resumo.FinalDeslocando));
+      cursor.Parameters.Add(new NpgsqlParameter("@estima_deslocando", resumo.EstimaDeslocando));
+      cursor.Parameters.Add(new NpgsqlParameter("@estima_executando", resumo.EstimaExecutando));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_ocupacao", resumo.TempoOcupacao));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_ociosidade", resumo.TempoOciosidade));
+      cursor.Parameters.Add(new NpgsqlParameter("@tempo_produtivo", resumo.TempoProdutivo));
+      cursor.Parameters.Add(new NpgsqlParameter("@roteiro_alerta", resumo.RoteiroAlerta));
+      cursor.Parameters.Add(new NpgsqlParameter("@roteiro_parado", resumo.RoteiroParado));
+      cursor.Parameters.Add(new NpgsqlParameter("@roteiro_andando", resumo.RoteiroAndando));
+      cursor.Parameters.Add(new NpgsqlParameter("@roteiro_desligado", resumo.RoteiroDesligado));
+      cursor.Parameters.Add(new NpgsqlParameter("@proporcao_ocupacao", resumo.ProporcaoOcupacao));
+      cursor.Parameters.Add(new NpgsqlParameter("@proporcao_produtivo", resumo.ProporcaoProdutivo));
+      cursor.Parameters.Add(new NpgsqlParameter("@proporcao_eficiencia", resumo.ProporcaoEficiencia));
+      cursor.Parameters.Add(new NpgsqlParameter("@proporcao_indice", resumo.ProporcaoIndice));
+      cursor.ExecuteNonQuery();
+    }
+    transaction.Commit();
+  }
+
+  public Boolean HasResumos(DateOnly referencia, String recurso)
+  {
+    using var cursor = _conn.CreateCommand();
+    cursor.CommandText = @"SELECT COUNT(*) FROM resumos WHERE referencia = @referencia AND recurso = @recurso";
+    cursor.Parameters.Add(new NpgsqlParameter("@referencia", referencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@recurso", recurso));
+    var total = cursor.ExecuteScalar();
+    return total != null && Convert.ToInt64(total) > 0;
+  }
 }
