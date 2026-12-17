@@ -15,14 +15,13 @@ CREATE TABLE IF NOT EXISTS servicos (
     identificador SERIAL PRIMARY KEY,
     relatorio_id INTEGER NOT NULL,
     recurso VARCHAR(30) NOT NULL,
-    servico BIGINT NOT NULL,
+    nota BIGINT NOT NULL,
     atividade BIGINT UNIQUE NOT NULL,
     situacao_id INTEGER NOT NULL,
     finalizacao VARCHAR(120) NOT NULL,
     criado_em TIMESTAMP NOT NULL,
     atualizado_em TIMESTAMP NOT NULL,
     observacao VARCHAR(500) DEFAULT NULL,
-    FOREIGN KEY (situacao_id) REFERENCES situacoes (identificador)
     FOREIGN KEY (relatorio_id) REFERENCES relatorios (identificador)
 );
 
