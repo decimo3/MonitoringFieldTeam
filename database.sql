@@ -25,15 +25,25 @@ CREATE TABLE IF NOT EXISTS servicos (
     FOREIGN KEY (relatorio_id) REFERENCES relatorios (identificador)
 );
 
+CREATE TABLE IF NOT EXISTS informacao_situacao (
+  identificador INTEGER PRIMARY KEY,
+  descricao VARCHAR(15) UNIQUE NOT NULL,
+);
+
+INSERT INTO informacao_situacao (identificador, descricao) VALUES
+(1, 'cancelado'), (2, 'pendente'), (3, 'em rota'), (4, 'iniciado'),
+(5, 'concluído'), (6, 'não concluído'), (7, 'suspenso');
+
 -- General information about activities
 CREATE TABLE IF NOT EXISTS informacoes (
     identificador SERIAL PRIMARY KEY,
     servico_id INTEGER NOT NULL,
-    situacao VARCHAR(30) DEFAULT NULL,
+    situacao_id INTEGER DEFAULT NULL,
     dano_tipo VARCHAR(30) DEFAULT NULL,
     vencimento DATE DEFAULT NULL,
     descricao VARCHAR(50) DEFAULT NULL,
     observacao VARCHAR(500) DEFAULT NULL,
+    FOREIGN KEY (situacao_id) REFERENCES informacao_situacao (identificador)
     FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
@@ -46,15 +56,40 @@ CREATE TABLE IF NOT EXISTS finalizacoes (
     FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
+CREATE TABLE IF NOT EXISTS material_tipos (
+  identificador INTEGER PRIMARY KEY,
+  descricao VARCHAR(30) UNIQUE NOT NULL
+);
+
+INSERT INTO material_tipos (identificador, descricao) VALUES
+(1, 'Lacre'),
+(2, 'Material'),
+(3, 'Medidor'),
+(4, 'Transformador Corrente'),
+(5, 'Outro Material Serializado'),
+(6, 'Medidor Passivo'),
+(7, 'Medidor Tarifa Branca');
+
+CREATE TABLE IF NOT EXISTS material_origens (
+  identificador INTEGER PRIMARY KEY,
+  descricao VARCHAR(10) UNIQUE NOT NULL
+);
+
+INSERT INTO material_origens (identificador, descricao) VALUES
+(1, 'customer'), (2, 'install'), (3, 'deinstall');
+
 -- Materials used / delivered
 CREATE TABLE IF NOT EXISTS materiais (
     identificador SERIAL PRIMARY KEY,
     servico_id INTEGER NOT NULL,
-    tipo VARCHAR(30) NOT NULL,
+    tipo_id INTEGER NOT NULL,
     lote INTEGER DEFAULT NULL,
     serie INTEGER DEFAULT NULL,
     descricao VARCHAR(50) DEFAULT NULL,
     quantidade INTEGER NOT NULL,
+    origem_id INTEGER NOT NULL,
+    FOREIGN KEY (tipo_id) REFERENCES material_tipos (identificador),
+    FOREIGN KEY (origem_id) REFERENCES material_origens (identificador),
     FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
