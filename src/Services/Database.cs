@@ -275,18 +275,18 @@ public sealed class Database : IDisposable
   {
     using var cursor = _conn.CreateCommand();
     cursor.Parameters.Clear();
-    cursor.CommandText = @"INSERT INTO resumos (referencia, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
+    cursor.CommandText = @"INSERT INTO resumos (relatorio_id, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
         login_considerado, logout_considerado, checklist_tempo, checklist_considerado, saida_canteiro, atraso_startup, intervalo_tempo,
         intervalo_considerado, tempo_indisponivel, jornada_tempo, jornada_considerado, tempo_deslocando, tempo_executando, tempo_rejeitando,
         final_deslocando, estima_deslocando, estima_executando, tempo_ocupacao, tempo_ociosidade, tempo_produtivo, roteiro_alerta, roteiro_parado,
-        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@referencia,
+        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@relatorio_id,
         @recurso, @login_calendario, @logout_calendario, @login_horario, @logout_horario, @login_considerado, @logout_considerado, @checklist_tempo,
         @checklist_considerado, @saida_canteiro, @atraso_startup, @intervalo_tempo, @intervalo_considerado, @tempo_indisponivel, @jornada_tempo,
         @jornada_considerado, @tempo_deslocando, @tempo_executando, @tempo_rejeitando, @final_deslocando, @estima_deslocando, @estima_executando,
         @tempo_ocupacao, @tempo_ociosidade, @tempo_produtivo, @roteiro_alerta, @roteiro_parado, @roteiro_andando, @roteiro_desligado,
         @proporcao_ocupacao, @proporcao_produtivo, @proporcao_eficiencia, @proporcao_indice)";
 
-    cursor.Parameters.Add(new NpgsqlParameter("@referencia", resumo.Referencia));
+    cursor.Parameters.Add(new NpgsqlParameter("@relatorio_id", resumo.RelatorioId));
     cursor.Parameters.Add(new NpgsqlParameter("@recurso", resumo.Recurso));
     cursor.Parameters.Add(new NpgsqlParameter("@login_calendario", resumo.LoginCalendario));
     cursor.Parameters.Add(new NpgsqlParameter("@logout_calendario", resumo.LogoutCalendario));
@@ -327,11 +327,11 @@ public sealed class Database : IDisposable
     using var cursor = _conn.CreateCommand();
     using var transaction = _conn.BeginTransaction();
     cursor.Transaction = transaction;
-    cursor.CommandText = @"INSERT INTO resumos (referencia, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
+    cursor.CommandText = @"INSERT INTO resumos (relatorio_id, recurso, login_calendario, logout_calendario, login_horario, logout_horario,
         login_considerado, logout_considerado, checklist_tempo, checklist_considerado, saida_canteiro, atraso_startup, intervalo_tempo,
         intervalo_considerado, tempo_indisponivel, jornada_tempo, jornada_considerado, tempo_deslocando, tempo_executando, tempo_rejeitando,
         final_deslocando, estima_deslocando, estima_executando, tempo_ocupacao, tempo_ociosidade, tempo_produtivo, roteiro_alerta, roteiro_parado,
-        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@referencia,
+        roteiro_andando, roteiro_desligado, proporcao_ocupacao, proporcao_produtivo, proporcao_eficiencia, proporcao_indice) VALUES (@relatorio_id,
         @recurso, @login_calendario, @logout_calendario, @login_horario, @logout_horario, @login_considerado, @logout_considerado, @checklist_tempo,
         @checklist_considerado, @saida_canteiro, @atraso_startup, @intervalo_tempo, @intervalo_considerado, @tempo_indisponivel, @jornada_tempo,
         @jornada_considerado, @tempo_deslocando, @tempo_executando, @tempo_rejeitando, @final_deslocando, @estima_deslocando, @estima_executando,
@@ -340,7 +340,7 @@ public sealed class Database : IDisposable
     foreach (var resumo in resumos)
     {
       cursor.Parameters.Clear();
-      cursor.Parameters.Add(new NpgsqlParameter("@referencia", resumo.Referencia));
+      cursor.Parameters.Add(new NpgsqlParameter("@relatorio_id", resumo.RelatorioId));
       cursor.Parameters.Add(new NpgsqlParameter("@recurso", resumo.Recurso));
       cursor.Parameters.Add(new NpgsqlParameter("@login_calendario", resumo.LoginCalendario));
       cursor.Parameters.Add(new NpgsqlParameter("@logout_calendario", resumo.LogoutCalendario));

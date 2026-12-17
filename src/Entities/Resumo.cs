@@ -2,7 +2,7 @@ namespace MonitoringFieldTeam.Entities;
 
 public sealed class Resumo : EntityBase
 {
-  public DateOnly Referencia { get; set; }
+  public Int32 RelatorioId { get; set; }
   public String Recurso { get; set; }
   public TimeOnly LoginCalendario { get; set; }
   public TimeOnly LogoutCalendario { get; set; }
