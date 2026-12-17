@@ -131,4 +131,46 @@ CREATE TABLE IF NOT EXISTS ocorrencias (
   FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
 );
 
+CREATE TABLE IF NOT EXISTS resumos (
+    identificador SERIAL PRIMARY KEY,
+    relatorio_id INTEGER NOT NULL,
+    referencia DATE NOT NULL,
+    recurso VARCHAR(30) NOT NULL,
+    login_calendario TIME NOT NULL,
+    logout_calendario TIME NOT NULL,
+    login_horario TIME NOT NULL,
+    logout_horario TIME NOT NULL,
+    login_considerado TIME NOT NULL,
+    logout_considerado TIME NOT NULL,
+    checklist_tempo INTERVAL NOT NULL,
+    checklist_considerado INTERVAL NOT NULL,
+    saida_canteiro TIME NOT NULL,
+    atraso_startup INTERVAL NOT NULL,
+    intervalo_tempo INTERVAL NOT NULL,
+    intervalo_considerado INTERVAL NOT NULL,
+    tempo_indisponivel INTERVAL NOT NULL,
+    jornada_tempo INTERVAL NOT NULL,
+    jornada_considerado INTERVAL NOT NULL,
+    tempo_deslocando INTERVAL NOT NULL,
+    tempo_executando INTERVAL NOT NULL,
+    tempo_rejeitando INTERVAL NOT NULL,
+    final_deslocando INTERVAL NOT NULL,
+    estima_deslocando INTERVAL NOT NULL,
+    estima_executando INTERVAL NOT NULL,
+    tempo_ocupacao INTERVAL NOT NULL,
+    tempo_ociosidade INTERVAL NOT NULL,
+    tempo_produtivo INTERVAL NOT NULL,
+    roteiro_alerta INTERVAL NOT NULL,
+    roteiro_parado INTERVAL NOT NULL,
+    roteiro_andando INTERVAL NOT NULL,
+    roteiro_desligado INTERVAL NOT NULL,
+    proporcao_ocupacao DOUBLE NOT NULL,
+    proporcao_produtivo DOUBLE NOT NULL,
+    proporcao_eficiencia DOUBLE NOT NULL,
+    proporcao_indice DOUBLE NOT NULL,
+    FOREIGN KEY (relatorio_id) REFERENCES relatorios (identificador)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_resumos ON resumos (relatorio_id, recurso);
+
 -- End of schema
