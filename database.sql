@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS servicos (
 -- General information about activities
 CREATE TABLE IF NOT EXISTS informacoes (
     identificador SERIAL PRIMARY KEY,
-    servicos_id INTEGER NOT NULL,
+    servico_id INTEGER NOT NULL,
     referencia DATE NOT NULL,
     recurso VARCHAR(30) NOT NULL,
     servico BIGINT NOT NULL,
@@ -38,35 +38,34 @@ CREATE TABLE IF NOT EXISTS informacoes (
     vencimento DATE DEFAULT NULL,
     descricao VARCHAR(50) DEFAULT NULL,
     observacao VARCHAR(500) DEFAULT NULL,
-    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
+    FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
 -- Finalization / parts used in a service
 CREATE TABLE IF NOT EXISTS finalizacoes (
     identificador SERIAL PRIMARY KEY,
-    servicos_id INTEGER NOT NULL,
+    servico_id INTEGER NOT NULL,
     codigo VARCHAR(50) NOT NULL,
     quantidade INTEGER NOT NULL,
-    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
+    FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
 -- Materials used / delivered
 CREATE TABLE IF NOT EXISTS materiais (
     identificador SERIAL PRIMARY KEY,
-    servicos_id INTEGER NOT NULL,
+    servico_id INTEGER NOT NULL,
     tipo VARCHAR(30) NOT NULL,
     lote INTEGER DEFAULT NULL,
     serie INTEGER DEFAULT NULL,
     descricao VARCHAR(50) DEFAULT NULL,
     quantidade INTEGER NOT NULL,
-    origem VARCHAR(15) NOT NULL,
-    FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
+    FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
 -- Ocorrencia / inspection reports
 CREATE TABLE IF NOT EXISTS ocorrencias (
   identificador SERIAL PRIMARY KEY,
-  servicos_id INTEGER NOT NULL,
+  servico_id INTEGER NOT NULL,
   caixatipo TEXT,
   caixamodelo TEXT,
   numerotoi TEXT,
@@ -127,7 +126,7 @@ CREATE TABLE IF NOT EXISTS ocorrencias (
   selagemtampa TEXT,
   selagembase TEXT,
   selagemgeral TEXT,
-  FOREIGN KEY (servicos_id) REFERENCES servicos (identificador)
+  FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
 CREATE TABLE IF NOT EXISTS resumos (
