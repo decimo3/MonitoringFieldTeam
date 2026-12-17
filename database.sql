@@ -29,10 +29,6 @@ CREATE TABLE IF NOT EXISTS servicos (
 CREATE TABLE IF NOT EXISTS informacoes (
     identificador SERIAL PRIMARY KEY,
     servico_id INTEGER NOT NULL,
-    referencia DATE NOT NULL,
-    recurso VARCHAR(30) NOT NULL,
-    servico BIGINT NOT NULL,
-    atividade VARCHAR(30) DEFAULT NULL,
     situacao VARCHAR(30) DEFAULT NULL,
     dano_tipo VARCHAR(30) DEFAULT NULL,
     vencimento DATE DEFAULT NULL,
