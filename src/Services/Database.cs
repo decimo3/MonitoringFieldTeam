@@ -34,14 +34,16 @@ public sealed class Database : IDisposable
     cursor.ExecuteNonQuery();
   }
 
-  public Boolean HasRelatorio(DateOnly referencia, String piscina)
+  public Boolean HasRelatorio(DateOnly referencia, String piscina) => GetRelatorioId(referencia, piscina) > 0;
+
+  public Int32 GetRelatorioId(DateOnly referencia, String piscina)
   {
     using var cursor = _conn.CreateCommand();
-    cursor.CommandText = @"SELECT COUNT(*) FROM relatorios WHERE referencia = @referencia AND piscina = @piscina";
+    cursor.CommandText = @"SELECT identificador FROM relatorios WHERE referencia = @referencia AND piscina = @piscina";
     cursor.Parameters.Add(new NpgsqlParameter("@referencia", referencia));
     cursor.Parameters.Add(new NpgsqlParameter("@piscina", piscina));
-    var total = cursor.ExecuteScalar();
-    return total != null && Convert.ToInt64(total) > 0;
+    var id = cursor.ExecuteScalar();
+    return id is null ? 0 : Convert.ToInt32(id);
   }
 
   public void AddServico(Servico servico)
