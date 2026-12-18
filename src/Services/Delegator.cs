@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using CsvHelper;
-using MonitoringFieldTeam.Persistence;
+using MonitoringFieldTeam.Models;
 using Serilog;
 using MonitoringFieldTeam.Helpers;
 namespace MonitoringFieldTeam.Service;
@@ -11,7 +11,7 @@ public static class Delegator
   private static readonly int ESTIMATED_TIME_PER_ORDER = 30;
   private static readonly String[] EXCEPTION_CODES = Configuration.GetArray("EXCEPTIONS");
 
-  private static List<OrderInfo> GetOrdersFromFile(string filepath)
+  private static List<Entities.Servico> GetOrdersFromFile(string filepath)
   {
       using var reader = new StreamReader(filepath);
       using var csv = new CsvReader(reader,
@@ -33,10 +33,12 @@ public static class Delegator
           !EXCEPTION_CODES.Any(c => r["Códs. de Fechamento"]?.Contains(c) ?? false) &&
           !EXCEPTION_CODES.Any(c => r["Motivo de Rejeição"]?.Contains(c) ?? false)
         )
-        .Select(r => new OrderInfo
+        .Select(r => new Entities.Servico
         {
-          ActivityId = long.Parse(r["ID da Atividade"]!),
-          OrderNumber = long.Parse(r["Ordem de Serviço"]!)
+          Recurso = r["Recurso"]!,
+          Nota = long.Parse(r["Ordem de Serviço"]!),
+          AtividadeId = long.Parse(r["ID da Atividade"]!),
+          Finalizacao = string.Concat(r["Códs. de Fechamento"], r["Motivo de Rejeição"])
         })
         .ToList();
   }
@@ -66,11 +68,11 @@ public static class Delegator
     }
   }
 
-  public static List<OrderInfo> GetOrdersFromBase()
+  public static List<Entities.Servico> GetOrdersFromBase()
   {
     using var database = new Database();
-    var orders = database.GetOrderList()
-      .Where(x => x.StatusCode != 200).ToList();
+    var orders = database.GetServicos()
+      .Where(x => x.SituacaoId != 200).ToList();
     Log.Information("{qtd} ordens de serviço para extração.", orders.Count);
     return orders;
   }
