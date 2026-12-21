@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS informacoes (
     servico_id INTEGER NOT NULL,
     situacao_id INTEGER DEFAULT NULL,
     dano_tipo VARCHAR(30) DEFAULT NULL,
-    vencimento DATE DEFAULT NULL,
+    vencimento TIMESTAMP DEFAULT NULL,
     descricao VARCHAR(50) DEFAULT NULL,
     observacao VARCHAR(500) DEFAULT NULL,
     FOREIGN KEY (situacao_id) REFERENCES informacao_situacao (identificador)
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS finalizacoes (
     identificador SERIAL PRIMARY KEY,
     servico_id INTEGER NOT NULL,
     codigo VARCHAR(50) NOT NULL,
-    quantidade INTEGER NOT NULL,
+    quantidade INTEGER DEFAULT 1,
     FOREIGN KEY (servico_id) REFERENCES servicos (identificador)
 );
 
