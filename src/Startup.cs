@@ -49,12 +49,12 @@ public class Startup
         }
         if (operacao == "RETRODAY")
         {
-          Retroativo.Relatorios(handler);
+          Retroativo.Run(handler);
           break;
         }
         if (operacao == "MONITORA")
         {
-          Monitorador.Monitorar(handler);
+          Monitorador.Run(handler);
           break;
         }
         if (operacao == "SERVIDOR")

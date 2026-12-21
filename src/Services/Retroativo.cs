@@ -6,7 +6,7 @@ namespace MonitoringFieldTeam.Service;
 
 public static class Retroativo
 {
-  public static void Relatorios(WebHandler.WebHandler handler)
+  public static void Run(WebHandler.WebHandler handler)
   {
     using var database = new Database();
     Parametrizador.VerificarPagina(handler);

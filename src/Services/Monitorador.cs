@@ -7,7 +7,7 @@ namespace MonitoringFieldTeam.Service;
 public static class Monitorador
 {
   private static int contador_de_baldes = 0;
-  public static void Monitorar(WebHandler.WebHandler handler)
+  public static void Run(WebHandler.WebHandler handler)
   {
     using var database = new Database();
     var piscinas = Configuration.GetArray("RECURSO");
