@@ -58,13 +58,40 @@ public static class Delegator
       if (System.IO.Path.GetExtension(filepath) != ".csv" ||
         !System.IO.Path.GetFileName(filepath).StartsWith("Atividades"))
           continue;
-      Log.Information("Relatório atual {rel}", filepath);
+      Log.Information("Verificando o relatório {rel}...", filepath);
+
+      var filename = System.IO.Path.GetFileName(filepath);
+      var clearname = filename
+          .Replace("Atividades-", "")
+          .Replace(".csv", "")
+          .Split('_', 2);
+      var poolname = clearname.First();
+      var referencia = DateOnly.ParseExact(clearname.Last(), "dd_MM_yy");
+
+      if(database.HasRelatorio(referencia, poolname))
+      {
+        Log.Information("O relatório {rel} já foi importado!, Pulando...", filename);
+        continue;
+      }
+
       var orders = GetOrdersFromFile(filepath);
       if (orders.Count == 0)
+      {
         Log.Error("Não foram encontradas notas para extração no arquivo {file}!", filepath);
-      else
-        database.AddOrderList(orders);
-      System.IO.File.Delete(filepath);
+        continue;
+      }
+
+      database.AddRelatorio(new Entities.Relatorio
+      {
+        Arquivo = filename,
+        Piscina = poolname,
+        Referencia = referencia,
+        RecursosQnt = orders.DistinctBy(o => o.Recurso).Count(),
+        ServicosQnt = orders.Count,
+      });
+      var relatorio_id = database.GetRelatorioId(referencia, poolname);
+      orders.ForEach(o => o.RelatorioId = relatorio_id);
+      database.AddServicos(orders);
     }
   }
 
