@@ -173,8 +173,8 @@ public static class Delegator
             var response = new HttpResponseMessage();
             try
             {
-              Log.Information("Nota: {nota}, Worker: {worker}", order.OrderNumber, worker);
-              var requestInfo = new RequestInfo(extracao, order.OrderNumber, order.ActivityId);
+              Log.Information("Nota: {nota}, Worker: {worker}", order.Nota, worker);
+              var requestInfo = new RequestInfo(extracao, order.Nota, order.AtividadeId);
               var request = new HttpRequestMessage()
               {
                 Method = HttpMethod.Get,
@@ -184,44 +184,44 @@ public static class Delegator
               };
               response = await client.SendAsync(request);
               var responseText = await response.Content.ReadAsStringAsync();
-              Log.Information("Nota {nota} respondida pelo worker {worker}", order.OrderNumber, worker);
+              Log.Information("Nota {nota} respondida pelo worker {worker}", order.Nota, worker);
               if (!response.IsSuccessStatusCode)
                 throw new InvalidOperationException(responseText);
               var responseInfo = await response.Content.ReadFromJsonAsync<ResponseInfo>() ??
                 throw new InvalidOperationException("Houve um erro no formato da resposta!");
               // DONE - Store successful response on DB
-              if (responseInfo.GeneralInfo is not null)
-                database.AddGeneralInfo(responseInfo.GeneralInfo);
-              if (responseInfo.FinalizaInfo is not null)
-                database.AddFinalizaInfo(responseInfo.FinalizaInfo);
-              if (responseInfo.MaterialInfo is not null)
-                database.AddMaterialInfo(responseInfo.MaterialInfo);
-              if (responseInfo.OcorrenciaInfo is not null)
-                database.AddOcorrenciaInfo(responseInfo.OcorrenciaInfo);
-              order.Observation = $"Processada informações {string.Join(", ", extracao)} com sucesso!";
+              if (responseInfo.Informacoes is not null)
+                database.AddInformacao(responseInfo.Informacoes);
+              if (responseInfo.Finalizacoes is not null)
+                database.AddFinalizacoes(responseInfo.Finalizacoes);
+              if (responseInfo.Materiais is not null)
+                database.AddMateriais(responseInfo.Materiais);
+              if (responseInfo.Ocorrencias is not null)
+                database.Addocorrencia(responseInfo.Ocorrencias);
+              order.Observacao = $"Processada informações {string.Join(", ", extracao)} com sucesso!";
               failCount = 0; // reset fail count after a sucess!
             }
             catch (TaskCanceledException erro)
             {
               response.StatusCode = System.Net.HttpStatusCode.RequestTimeout;
-              order.Observation = erro.Message;
+              order.Observacao = erro.Message;
               Log.Error("O worker {worker} ficou offline durante a requisição da nota {nota}!",
-                worker, order.OrderNumber);
+                worker, order.Nota);
               failCount++; // increase fail count after a exception!
             }
             catch (Exception erro)
             {
               response.StatusCode = System.Net.HttpStatusCode.InternalServerError;
-              order.Observation = erro.Message;
+              order.Observacao = erro.Message;
               Log.Error("Aconteceu um erro na nota {nota} no worker {worker}!\nERRO: {erro}.",
-                order.OrderNumber, worker, erro.Message);
+                order.Nota, worker, erro.Message);
               failCount++; // increase fail count after a exception!
             }
             finally
             {
-              order.StatusCode = (int)response.StatusCode;
-              order.UpdatedAt = DateTime.Now;
-              database.PutOrderInfo(order);
+              order.SituacaoId = (int)response.StatusCode;
+              order.AtualizadoEm = DateTime.Now;
+              database.PutServico(order);
               semaphore.Release();
             }
           }
