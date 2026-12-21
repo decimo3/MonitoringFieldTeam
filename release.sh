@@ -16,8 +16,10 @@ echo "Minor version: $MINOR_VERSION"
 echo "Patch version: $PATCH_VERSION"
 
 # Write version file
-envsubst < src/ofs.csproj > src/ofs.csproj.tmp
-mv src/ofs.csproj.tmp src/ofs.csproj
+sed -i \
+  -e "s/0\.0\.0\.0/${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}.0/g" \
+  -e "s/0\.0\.0/${MAJOR_VERSION}.${MINOR_VERSION}.${PATCH_VERSION}/g" \
+  src/ofs.csproj
 cat src/ofs.csproj
 
 # Restore configuration file
